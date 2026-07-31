@@ -148,7 +148,7 @@
 
         <form v-if="!submitted" class="border border-line p-8 bg-surface" @submit.prevent="handleSubmit">
           <label class="block mb-5">
-            <span class="block font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-2">Name</span>
+            <span class="block font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-2">ชื่อ</span>
             <input
               v-model.trim="form.name"
               type="text"
@@ -158,14 +158,16 @@
             />
           </label>
           <label class="block mb-5">
-            <span class="block font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-2">Phone</span>
+            <span class="block font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-2">เบอร์โทร</span>
             <input
-              v-model.trim="form.phone"
+              :value="form.phone"
               type="tel"
+              inputmode="numeric"
+              maxlength="10"
               placeholder="เช่น 0812345678"
-              pattern="[0-9\-]{9,15}"
               required
               class="w-full px-3.5 py-3 border border-line rounded-[2px] text-[15px] bg-paper font-[inherit] focus:outline-none focus:border-accent"
+              @input="form.phone = sanitizePhone(($event.target as HTMLInputElement).value)"
             />
           </label>
 
@@ -212,6 +214,10 @@ const form = reactive({
 const submitted = ref(false)
 const loading = ref(false)
 const createdId = ref<number | null>(null)
+
+function sanitizePhone(value: string) {
+  return value.replace(/\D/g, '').slice(0, 10)
+}
 
 async function handleSubmit() {
   if (!form.name || !form.phone) {

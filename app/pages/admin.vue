@@ -50,6 +50,10 @@
               class="bg-transparent border-none p-0 font-mono text-[13px] text-ink-soft cursor-pointer underline hover:text-ink"
               @click="handleLogout"
             >Logout</button>
+            <button
+              class="bg-transparent border-none p-0 font-mono text-[13px] text-ink-soft cursor-pointer underline hover:text-accent"
+              @click="handleDeleteAccount"
+            >ลบบัญชีของฉัน</button>
           </div>
         </div>
       </header>
@@ -70,7 +74,7 @@
 
         <form v-if="showCreateForm" class="flex gap-4 items-end border border-line bg-surface p-5 mb-6" @submit.prevent="handleCreate">
           <label class="flex-1">
-            <span class="block font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-2">Name</span>
+            <span class="block font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-2">ชื่อ</span>
             <input
               v-model.trim="createForm.name"
               type="text"
@@ -79,12 +83,15 @@
             />
           </label>
           <label class="flex-1">
-            <span class="block font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-2">Phone</span>
+            <span class="block font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-2">เบอร์โทร</span>
             <input
-              v-model.trim="createForm.phone"
+              :value="createForm.phone"
               type="tel"
+              inputmode="numeric"
+              maxlength="10"
               required
               class="w-full px-3 py-2.5 border border-line rounded-[2px] text-[15px] bg-paper font-[inherit] focus:outline-none focus:border-accent"
+              @input="createForm.phone = sanitizePhone(($event.target as HTMLInputElement).value)"
             />
           </label>
           <button
@@ -116,11 +123,26 @@
           <template #phone-cell="{ row }">
             <input
               v-if="editingId === row.original.id"
-              v-model.trim="editForm.phone"
+              :value="editForm.phone"
               type="tel"
+              inputmode="numeric"
+              maxlength="10"
               class="w-full px-2.5 py-2 border border-line rounded-[2px] text-sm bg-paper font-[inherit]"
+              @input="editForm.phone = sanitizePhone(($event.target as HTMLInputElement).value)"
             />
             <span v-else class="font-mono text-ink-soft">{{ row.original.phone }}</span>
+          </template>
+
+          <template #status-cell="{ row }">
+            <UDropdownMenu :items="statusMenuItems(row.original)" :content="{ align: 'start' }">
+              <UBadge
+                :color="statusColor(row.original.status)"
+                variant="subtle"
+                class="cursor-pointer font-mono"
+              >
+                {{ statusLabel(row.original.status) }}
+              </UBadge>
+            </UDropdownMenu>
           </template>
 
           <template #actions-cell="{ row }">
@@ -162,11 +184,12 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import type { TableColumn } from '@nuxt/ui'
-import type { Customer } from '~/composables/useCustomerApi'
+import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
+import type { Customer, CustomerStatus } from '~/composables/useCustomerApi'
+import { CUSTOMER_STATUS_OPTIONS } from '~/composables/useCustomerApi'
 
 const { listCustomers, createCustomer, updateCustomer, deleteCustomer } = useCustomerApi()
-const { login } = useAuthApi()
+const { login, remove } = useAuthApi()
 const { getToken, setToken, clearToken } = useAdminSession()
 const toast = useToast()
 
@@ -183,15 +206,37 @@ const creating = ref(false)
 const createForm = reactive({ name: '', phone: '' })
 
 const editingId = ref<number | null>(null)
-const editForm = reactive({ name: '', phone: '' })
+const editForm = reactive({ name: '', phone: '', status: 'new' as CustomerStatus })
 const saving = ref(false)
 
 const columns: TableColumn<Customer>[] = [
   { accessorKey: 'id', header: 'รหัส' },
   { accessorKey: 'name', header: 'ชื่อ' },
   { accessorKey: 'phone', header: 'เบอร์โทร' },
+  { accessorKey: 'status', header: 'สถานะ' },
   { id: 'actions', header: '' }
 ]
+
+function statusColor(status: CustomerStatus) {
+  return CUSTOMER_STATUS_OPTIONS.find((opt) => opt.value === status)?.color ?? 'neutral'
+}
+
+function statusLabel(status: CustomerStatus) {
+  return CUSTOMER_STATUS_OPTIONS.find((opt) => opt.value === status)?.label ?? status
+}
+
+function statusMenuItems(customer: Customer): DropdownMenuItem[] {
+  return CUSTOMER_STATUS_OPTIONS.map((opt) => ({
+    label: opt.label,
+    color: opt.color,
+    icon: 'i-lucide-circle',
+    onSelect: () => handleStatusChange(customer, opt.value)
+  }))
+}
+
+function sanitizePhone(value: string) {
+  return value.replace(/\D/g, '').slice(0, 10)
+}
 
 onMounted(() => {
   if (getToken()) {
@@ -222,6 +267,19 @@ function handleLogout() {
   loginForm.email = ''
   loginForm.password = ''
   clearToken()
+}
+
+async function handleDeleteAccount() {
+  if (!confirm(`ยืนยันลบบัญชี ${loginForm.email}? การกระทำนี้ไม่สามารถย้อนกลับได้`)) return
+  try {
+    await remove(loginForm.email)
+    toast.add({ title: 'ลบบัญชีสำเร็จ', color: 'success' })
+    handleLogout()
+  } catch (err: any) {
+    const rawMessage = err?.data?.message
+    const message = Array.isArray(rawMessage) ? rawMessage.join(', ') : rawMessage || 'กรุณาลองใหม่'
+    toast.add({ title: 'ลบบัญชีไม่สำเร็จ', description: message, color: 'error' })
+  }
 }
 
 async function fetchCustomers() {
@@ -256,6 +314,7 @@ function startEdit(customer: Customer) {
   editingId.value = customer.id
   editForm.name = customer.name
   editForm.phone = customer.phone
+  editForm.status = customer.status
 }
 
 function cancelEdit() {
@@ -266,7 +325,7 @@ async function saveEdit(id: number) {
   if (!editForm.name || !editForm.phone) return
   saving.value = true
   try {
-    await updateCustomer({ id, name: editForm.name, phone: editForm.phone })
+    await updateCustomer({ id, name: editForm.name, phone: editForm.phone, status: editForm.status })
     editingId.value = null
     toast.add({ title: 'บันทึกการแก้ไขสำเร็จ', color: 'success' })
     await fetchCustomers()
@@ -274,6 +333,16 @@ async function saveEdit(id: number) {
     toast.add({ title: 'บันทึกการแก้ไขไม่สำเร็จ', description: 'กรุณาลองใหม่', color: 'error' })
   } finally {
     saving.value = false
+  }
+}
+
+async function handleStatusChange(customer: Customer, status: CustomerStatus) {
+  try {
+    await updateCustomer({ id: customer.id, name: customer.name, phone: customer.phone, status })
+    toast.add({ title: 'อัปเดตสถานะสำเร็จ', color: 'success' })
+    await fetchCustomers()
+  } catch {
+    toast.add({ title: 'อัปเดตสถานะไม่สำเร็จ', description: 'กรุณาลองใหม่', color: 'error' })
   }
 }
 

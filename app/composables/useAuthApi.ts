@@ -46,5 +46,13 @@ export function useAuthApi() {
     }).then((res) => res.data)
   }
 
-  return { register, login }
+  function remove(email: string) {
+    return $fetch<ApiEnvelope<{ message: string }>>('/auth/remove', {
+      baseURL,
+      method: 'POST',
+      body: { email }
+    }).then((res) => res.data)
+  }
+
+  return { register, login, remove }
 }
