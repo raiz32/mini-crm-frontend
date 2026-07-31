@@ -169,8 +169,6 @@
             />
           </label>
 
-          <p v-if="errorMessage" class="text-accent text-sm -mt-2 mb-4">{{ errorMessage }}</p>
-
           <button
             type="submit"
             :disabled="loading"
@@ -204,6 +202,7 @@
 import { reactive, ref } from 'vue'
 
 const { createCustomer } = useCustomerApi()
+const toast = useToast()
 
 const form = reactive({
   name: '',
@@ -212,14 +211,11 @@ const form = reactive({
 
 const submitted = ref(false)
 const loading = ref(false)
-const errorMessage = ref('')
 const createdId = ref<number | null>(null)
 
 async function handleSubmit() {
-  errorMessage.value = ''
-
   if (!form.name || !form.phone) {
-    errorMessage.value = 'กรุณากรอกชื่อและเบอร์ติดต่อให้ครบถ้วน'
+    toast.add({ title: 'กรุณากรอกชื่อและเบอร์ติดต่อให้ครบถ้วน', color: 'error' })
     return
   }
 
@@ -229,7 +225,7 @@ async function handleSubmit() {
     createdId.value = created.id
     submitted.value = true
   } catch (err) {
-    errorMessage.value = 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'
+    toast.add({ title: 'ส่งข้อมูลไม่สำเร็จ', description: 'กรุณาลองใหม่อีกครั้ง', color: 'error' })
   } finally {
     loading.value = false
   }

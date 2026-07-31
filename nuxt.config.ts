@@ -17,10 +17,9 @@ export default defineNuxtConfig({
   modules: ['@nuxt/ui'],
   css: ['~/assets/css/main.css'],
 
-  // this app's design is light-only (see fixed palette in app.vue); prevent
-  // @nuxt/ui from switching to dark mode based on the visitor's OS setting
-  colorMode: {
-    preference: 'light',
-    fallback: 'light'
+  // this app's design is light-only (see fixed palette in main.css); disable
+  // @nuxt/ui's color-mode module entirely so there's no dark theme at all
+  ui: {
+    colorMode: false
   }
 })

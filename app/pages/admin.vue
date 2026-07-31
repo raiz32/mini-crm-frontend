@@ -2,24 +2,33 @@
   <div class="min-h-screen">
     <!-- Gate -->
     <div v-if="!unlocked" class="min-h-screen flex items-center justify-center">
-      <form class="w-80 border border-line bg-surface p-8" @submit.prevent="handleUnlock">
+      <form class="w-80 border border-line bg-surface p-8" @submit.prevent="handleLogin">
         <p class="font-mono text-[13px] uppercase tracking-[0.08em] text-ink-soft mb-3">Admin access</p>
-        <h1 class="text-2xl mb-6">รหัสผ่าน</h1>
+        <h1 class="text-2xl mb-6">เข้าสู่ระบบ</h1>
         <input
-          v-model="passwordInput"
-          type="password"
-          placeholder="Password"
+          v-model.trim="loginForm.email"
+          type="email"
+          placeholder="อีเมล"
           autofocus
+          required
+          class="w-full px-3.5 py-3 border border-line rounded-[2px] text-[15px] bg-paper font-[inherit] mb-4 focus:outline-none focus:border-accent"
+        />
+        <input
+          v-model="loginForm.password"
+          type="password"
+          placeholder="รหัสผ่าน"
+          required
           class="w-full px-3.5 py-3 border border-line rounded-[2px] text-[15px] bg-paper font-[inherit] mb-4 focus:outline-none focus:border-accent"
         />
         <p v-if="gateError" class="text-accent text-sm -mt-2 mb-4">{{ gateError }}</p>
         <button
           type="submit"
-          class="block w-full text-center bg-accent text-accent-ink no-underline font-semibold text-[15px] px-[22px] py-3 border-none rounded-[2px] cursor-pointer"
-        >เข้าสู่ระบบ</button>
-        <p class="text-xs text-ink-soft mt-4 text-center">
-          เดโม่เท่านั้น — ยังไม่มี auth API จริงฝั่ง backend
-        </p>
+          :disabled="loggingIn"
+          class="block w-full text-center bg-accent text-accent-ink no-underline font-semibold text-[15px] px-[22px] py-3 border-none rounded-[2px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >{{ loggingIn ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ' }}</button>
+        <NuxtLink to="/admin-register" class="block text-xs text-ink-soft mt-4 text-center underline hover:text-ink">
+          ยังไม่มีบัญชี? สร้างผู้ใช้ Admin
+        </NuxtLink>
       </form>
     </div>
 
@@ -29,6 +38,10 @@
         <div class="max-w-[1160px] mx-auto px-8 h-[68px] flex items-center justify-between">
           <span class="font-mono text-[15px] font-semibold">PIPELINE<span class="text-accent">.</span> / ADMIN</span>
           <div class="flex gap-5">
+            <NuxtLink
+              to="/admin-register"
+              class="font-mono text-[13px] text-ink-soft underline hover:text-ink"
+            >+ เพิ่มผู้ใช้ Admin</NuxtLink>
             <button
               class="bg-transparent border-none p-0 font-mono text-[13px] text-ink-soft cursor-pointer underline hover:text-ink"
               @click="fetchCustomers"
@@ -82,8 +95,6 @@
             {{ creating ? 'กำลังบันทึก…' : 'บันทึก' }}
           </button>
         </form>
-
-        <p v-if="errorMessage" class="text-accent text-sm mb-4">{{ errorMessage }}</p>
 
         <UTable class="ledger-table border-t border-line" :data="customers" :columns="columns" :loading="loading" empty="ยังไม่มีข้อมูลลูกค้า">
           <template #loading>กำลังโหลดข้อมูล…</template>
@@ -154,19 +165,18 @@ import { onMounted, reactive, ref } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { Customer } from '~/composables/useCustomerApi'
 
-const ADMIN_SESSION_KEY = 'pipeline_admin_unlocked'
-// เดโม่เท่านั้น: ยังไม่มี auth API จริง จึงเช็กรหัสฝั่ง client แล้วเก็บสถานะไว้ใน sessionStorage
-const DEMO_PASSWORD = 'admin1234'
-
 const { listCustomers, createCustomer, updateCustomer, deleteCustomer } = useCustomerApi()
+const { login } = useAuthApi()
+const { getToken, setToken, clearToken } = useAdminSession()
+const toast = useToast()
 
 const unlocked = ref(false)
-const passwordInput = ref('')
+const loginForm = reactive({ email: '', password: '' })
+const loggingIn = ref(false)
 const gateError = ref('')
 
 const customers = ref<Customer[]>([])
 const loading = ref(false)
-const errorMessage = ref('')
 
 const showCreateForm = ref(false)
 const creating = ref(false)
@@ -184,36 +194,42 @@ const columns: TableColumn<Customer>[] = [
 ]
 
 onMounted(() => {
-  if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+  if (getToken()) {
     unlocked.value = true
     fetchCustomers()
   }
 })
 
-function handleUnlock() {
-  if (passwordInput.value === DEMO_PASSWORD) {
+async function handleLogin() {
+  loggingIn.value = true
+  gateError.value = ''
+  try {
+    const result = await login({ email: loginForm.email, password: loginForm.password })
+    setToken(result.access_token)
     unlocked.value = true
-    gateError.value = ''
-    sessionStorage.setItem(ADMIN_SESSION_KEY, '1')
+    loginForm.password = ''
     fetchCustomers()
-  } else {
-    gateError.value = 'รหัสผ่านไม่ถูกต้อง'
+  } catch (err: any) {
+    const rawMessage = err?.data?.message
+    gateError.value = Array.isArray(rawMessage) ? rawMessage.join(', ') : rawMessage || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
+  } finally {
+    loggingIn.value = false
   }
 }
 
 function handleLogout() {
   unlocked.value = false
-  passwordInput.value = ''
-  sessionStorage.removeItem(ADMIN_SESSION_KEY)
+  loginForm.email = ''
+  loginForm.password = ''
+  clearToken()
 }
 
 async function fetchCustomers() {
   loading.value = true
-  errorMessage.value = ''
   try {
     customers.value = await listCustomers()
   } catch {
-    errorMessage.value = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่'
+    toast.add({ title: 'โหลดข้อมูลไม่สำเร็จ', description: 'กรุณาลองใหม่', color: 'error' })
   } finally {
     loading.value = false
   }
@@ -222,15 +238,15 @@ async function fetchCustomers() {
 async function handleCreate() {
   if (!createForm.name || !createForm.phone) return
   creating.value = true
-  errorMessage.value = ''
   try {
     await createCustomer({ name: createForm.name, phone: createForm.phone })
     createForm.name = ''
     createForm.phone = ''
     showCreateForm.value = false
+    toast.add({ title: 'เพิ่มลูกค้าสำเร็จ', color: 'success' })
     await fetchCustomers()
   } catch {
-    errorMessage.value = 'เพิ่มลูกค้าไม่สำเร็จ กรุณาลองใหม่'
+    toast.add({ title: 'เพิ่มลูกค้าไม่สำเร็จ', description: 'กรุณาลองใหม่', color: 'error' })
   } finally {
     creating.value = false
   }
@@ -249,13 +265,13 @@ function cancelEdit() {
 async function saveEdit(id: number) {
   if (!editForm.name || !editForm.phone) return
   saving.value = true
-  errorMessage.value = ''
   try {
     await updateCustomer({ id, name: editForm.name, phone: editForm.phone })
     editingId.value = null
+    toast.add({ title: 'บันทึกการแก้ไขสำเร็จ', color: 'success' })
     await fetchCustomers()
   } catch {
-    errorMessage.value = 'บันทึกการแก้ไขไม่สำเร็จ กรุณาลองใหม่'
+    toast.add({ title: 'บันทึกการแก้ไขไม่สำเร็จ', description: 'กรุณาลองใหม่', color: 'error' })
   } finally {
     saving.value = false
   }
@@ -263,12 +279,12 @@ async function saveEdit(id: number) {
 
 async function handleDelete(id: number) {
   if (!confirm('ยืนยันการลบลูกค้ารายนี้?')) return
-  errorMessage.value = ''
   try {
     await deleteCustomer(id)
+    toast.add({ title: 'ลบข้อมูลสำเร็จ', color: 'success' })
     await fetchCustomers()
   } catch {
-    errorMessage.value = 'ลบไม่สำเร็จ กรุณาลองใหม่'
+    toast.add({ title: 'ลบไม่สำเร็จ', description: 'กรุณาลองใหม่', color: 'error' })
   }
 }
 </script>
