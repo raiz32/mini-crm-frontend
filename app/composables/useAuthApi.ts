@@ -2,6 +2,13 @@ export interface RegisterPayload {
   name: string
   email: string
   password: string
+  setupPassword: string
+}
+
+export interface CreateStaffPayload {
+  name: string
+  email: string
+  password: string
 }
 
 export interface AuthUser {
@@ -29,6 +36,7 @@ interface ApiEnvelope<T> {
 export function useAuthApi() {
   const config = useRuntimeConfig()
   const baseURL = config.public.apiBase
+  const { getToken } = useAdminSession()
 
   function register(payload: RegisterPayload) {
     return $fetch<ApiEnvelope<AuthUser>>('/auth/register', {
@@ -36,6 +44,15 @@ export function useAuthApi() {
       method: 'POST',
       body: payload
     }).then((res) => res.data)
+  }
+
+  function createStaff(payload: CreateStaffPayload) {
+    return $fetch('/auth/create-staff', {
+      baseURL,
+      method: 'POST',
+      headers: { Authorization: `Bearer ${getToken()}` },
+      body: payload
+    })
   }
 
   function login(payload: LoginPayload) {
@@ -54,5 +71,5 @@ export function useAuthApi() {
     }).then((res) => res.data)
   }
 
-  return { register, login, remove }
+  return { register, login, remove, createStaff }
 }

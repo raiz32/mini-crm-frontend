@@ -42,6 +42,10 @@
               to="/admin-register"
               class="font-mono text-[13px] text-ink-soft underline hover:text-ink"
             >+ เพิ่มผู้ใช้ Admin</NuxtLink>
+            <NuxtLink
+              to="/admin-create-staff"
+              class="font-mono text-[13px] text-ink-soft underline hover:text-ink"
+            >+ เพิ่ม Staff</NuxtLink>
             <button
               class="bg-transparent border-none p-0 font-mono text-[13px] text-ink-soft cursor-pointer underline hover:text-ink"
               @click="fetchCustomers"
