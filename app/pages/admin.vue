@@ -24,7 +24,7 @@
         <button
           type="submit"
           :disabled="loggingIn"
-          class="block w-full text-center bg-accent text-accent-ink no-underline font-semibold text-[15px] px-[22px] py-3 border-none rounded-[2px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          class="block w-full text-center bg-accent text-accent-ink no-underline font-semibold text-[15px] px-5.5 py-3 border-none rounded-[2px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >{{ loggingIn ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ' }}</button>
         <NuxtLink to="/admin-register" class="block text-xs text-ink-soft mt-4 text-center underline hover:text-ink">
           ยังไม่มีบัญชี? สร้างผู้ใช้ Admin
@@ -35,7 +35,7 @@
     <!-- Dashboard -->
     <template v-else>
       <header class="border-b border-line">
-        <div class="max-w-[1160px] mx-auto px-8 h-[68px] flex items-center justify-between">
+        <div class="max-w-290 mx-auto px-8 h-17 flex items-center justify-between">
           <span class="font-mono text-[15px] font-semibold">PIPELINE<span class="text-accent">.</span> / ADMIN</span>
           <div class="flex gap-5">
             <NuxtLink
@@ -62,14 +62,14 @@
         </div>
       </header>
 
-      <main class="max-w-[1160px] mx-auto px-8 pt-12 pb-20">
+      <main class="max-w-290 mx-auto px-8 pt-12 pb-20">
         <div class="flex items-center justify-between border-b border-line pb-6 mb-6">
           <div>
             <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-1.5">Total leads</dt>
             <dd class="font-mono text-[32px] font-semibold m-0">{{ customers.length }}</dd>
           </div>
           <button
-            class="inline-block bg-accent text-accent-ink no-underline font-semibold text-[15px] px-[22px] py-3 border-none rounded-[2px] cursor-pointer"
+            class="inline-block bg-accent text-accent-ink no-underline font-semibold text-[15px] px-5.5 py-3 border-none rounded-[2px] cursor-pointer"
             @click="showCreateForm = !showCreateForm"
           >
             {{ showCreateForm ? 'ปิดฟอร์ม' : '+ เพิ่มลูกค้า' }}
@@ -101,7 +101,7 @@
           <button
             type="submit"
             :disabled="creating"
-            class="inline-block bg-accent text-accent-ink no-underline font-semibold text-[15px] px-[22px] py-3 border-none rounded-[2px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            class="inline-block bg-accent text-accent-ink no-underline font-semibold text-[15px] px-5.5 py-3 border-none rounded-[2px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{ creating ? 'กำลังบันทึก…' : 'บันทึก' }}
           </button>

@@ -2,7 +2,7 @@
   <div class="min-h-screen">
     <!-- Header -->
     <header class="border-b border-line sticky top-0 bg-paper z-10">
-      <div class="max-w-[1160px] mx-auto px-8 h-[68px] flex items-center justify-between">
+      <div class="max-w-290 mx-auto px-8 h-17 flex items-center justify-between">
         <span class="font-mono text-[15px] font-semibold tracking-[0.02em]">PIPELINE<span class="text-accent">.</span></span>
         <nav class="flex gap-8 font-mono text-[13px] tracking-[0.01em]">
           <a href="#services" class="no-underline text-ink-soft hover:text-ink">01 — Services</a>
@@ -13,8 +13,8 @@
     </header>
 
     <!-- Hero -->
-    <section class="border-b border-line pt-[88px] pb-[72px]">
-      <div class="max-w-[1160px] mx-auto px-8 grid grid-cols-[7fr_5fr] gap-12 items-start max-[860px]:grid-cols-1">
+    <section class="border-b border-line pt-22 pb-18">
+      <div class="max-w-290 mx-auto px-8 grid grid-cols-[7fr_5fr] gap-12 items-start max-[860px]:grid-cols-1">
         <div>
           <p class="font-mono text-[13px] uppercase tracking-[0.08em] text-ink-soft mb-5">Sales operations consulting</p>
           <h1 class="text-[52px] leading-[1.15] font-bold mb-6 tracking-[-0.01em] max-[860px]:text-[36px]">
@@ -22,13 +22,13 @@
             ปิดดีลเร็วขึ้น<br />
             <span class="text-accent">อย่างเป็นระบบ</span>
           </h1>
-          <p class="text-[17px] leading-[1.7] text-ink-soft max-w-[460px] mb-8">
+          <p class="text-[17px] leading-[1.7] text-ink-soft max-w-115 mb-8">
             ตรวจสุขภาพ pipeline ออกแบบขั้นตอนการขาย และวางระบบติดตามลูกค้า
             ให้ทีมขายของคุณ ปิดงานได้มากขึ้นโดยไม่ต้องเพิ่มคน
           </p>
           <a
             href="#contact"
-            class="inline-block bg-accent text-accent-ink no-underline font-semibold text-[15px] px-[26px] py-[14px] border-none rounded-[2px] cursor-pointer transition-opacity duration-150 ease-in-out hover:opacity-85"
+            class="inline-block bg-accent text-accent-ink no-underline font-semibold text-[15px] px-6.5 py-3.5 border-none rounded-[2px] cursor-pointer transition-opacity duration-150 ease-in-out hover:opacity-85"
           >คุยกับทีมงาน →</a>
         </div>
         <dl
@@ -51,21 +51,21 @@
     </section>
 
     <!-- Photo band -->
-    <figure class="m-0 border-b border-line relative before:content-[''] before:absolute before:inset-0 before:bottom-10 before:bg-accent before:[mix-blend-mode:multiply] before:opacity-[0.22] before:pointer-events-none">
+    <figure class="m-0 border-b border-line relative before:content-[''] before:absolute before:inset-0 before:bottom-10 before:bg-accent before:mix-blend-multiply before:opacity-[0.22] before:pointer-events-none">
       <img
-        src="https://picsum.photos/seed/pipeline-sales-floor/1600/560"
+        src="~/assets/img/1440.jpg"
         alt="ทีมขายกำลังประชุมทบทวน pipeline"
         loading="lazy"
-        class="block w-full h-[420px] object-cover grayscale contrast-[1.08]"
+        class="block w-full aspect-1000/667 object-contain grayscale contrast-[1.08]"
       />
-      <figcaption class="font-mono text-xs tracking-[0.04em] text-ink-soft px-8 py-3 max-w-[1160px] mx-auto">
+      <figcaption class="font-mono text-xs tracking-[0.04em] text-ink-soft px-8 py-3 max-w-290 mx-auto">
         FIG. 01 — Weekly pipeline review, client sales floor
       </figcaption>
     </figure>
 
     <!-- Services -->
-    <section id="services" class="py-[72px] border-b border-line">
-      <div class="max-w-[1160px] mx-auto px-8">
+    <section id="services" class="py-18 border-b border-line">
+      <div class="max-w-290 mx-auto px-8">
         <h2 class="font-mono text-sm uppercase tracking-[0.06em] text-ink-soft font-semibold mb-10">01 — Services</h2>
         <div class="border-t border-line">
           <div class="grid grid-cols-[64px_260px_1fr] gap-6 items-baseline py-7 border-b border-line max-[860px]:grid-cols-[40px_1fr]">
@@ -97,8 +97,8 @@
     </section>
 
     <!-- Process -->
-    <section id="process" class="py-[72px] border-b border-line bg-surface">
-      <div class="max-w-[1160px] mx-auto px-8">
+    <section id="process" class="py-18 border-b border-line bg-surface">
+      <div class="max-w-290 mx-auto px-8">
         <h2 class="font-mono text-sm uppercase tracking-[0.06em] text-ink-soft font-semibold mb-10">02 — Process</h2>
         <ol class="list-none m-0 p-0 grid grid-cols-4 border-t border-l border-line max-[860px]:grid-cols-2">
           <li class="p-6 border-r border-line">
@@ -122,11 +122,11 @@
     </section>
 
     <!-- Contact -->
-    <section id="contact" class="py-[72px] border-b border-line">
-      <div class="max-w-[1160px] mx-auto px-8 grid grid-cols-[6fr_6fr] gap-16 max-[860px]:grid-cols-1">
+    <section id="contact" class="py-18 border-b border-line">
+      <div class="max-w-290 mx-auto px-8 grid grid-cols-[6fr_6fr] gap-16 max-[860px]:grid-cols-1">
         <div>
           <h2 class="font-mono text-sm uppercase tracking-[0.06em] text-ink-soft font-semibold mb-10">03 — Contact</h2>
-          <p class="text-base leading-[1.7] text-ink-soft max-w-[440px]">
+          <p class="text-base leading-[1.7] text-ink-soft max-w-110">
             ฝากชื่อและเบอร์ติดต่อไว้ ทีมงานจะติดต่อกลับภายใน 1 วันทำการ
             เพื่อนัดคุยรายละเอียดเบื้องต้นแบบไม่มีค่าใช้จ่าย
           </p>
@@ -137,10 +137,10 @@
           </ul>
           <figure class="mt-8 border border-line">
             <img
-              src="https://picsum.photos/seed/pipeline-callback/560/420"
+              src="~/assets/img/2534.jpg"
               alt="ทีมงานโทรกลับหาลูกค้า"
               loading="lazy"
-              class="block w-full h-[220px] object-cover grayscale contrast-[1.08]"
+              class="block w-full h-55 object-cover grayscale contrast-[1.08]"
             />
             <figcaption class="font-mono text-xs text-ink-soft px-3.5 py-2.5 border-t border-line">FIG. 02 — Follow-up call, day one</figcaption>
           </figure>
@@ -174,7 +174,7 @@
           <button
             type="submit"
             :disabled="loading"
-            class="block w-full text-center bg-accent text-accent-ink font-semibold text-[15px] px-[26px] py-[14px] border-none rounded-[2px] cursor-pointer transition-opacity duration-150 ease-in-out hover:opacity-85 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="block w-full text-center bg-accent text-accent-ink font-semibold text-[15px] px-6.5 py-3.5 border-none rounded-[2px] cursor-pointer transition-opacity duration-150 ease-in-out hover:opacity-85 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{ loading ? 'กำลังส่ง…' : 'ส่งข้อมูล' }}
           </button>
@@ -192,9 +192,13 @@
 
     <!-- Footer -->
     <footer class="py-6">
-      <div class="max-w-[1160px] mx-auto px-8 flex justify-between text-[13px] text-ink-soft">
+      <div class="max-w-290 mx-auto px-8 flex justify-between items-center text-[13px] text-ink-soft">
         <span>© 2026 Pipeline — โปรเจกต์ทดสอบ</span>
         <NuxtLink to="/admin" class="no-underline text-ink-soft font-mono hover:text-ink">Admin</NuxtLink>
+      </div>
+      <div class="max-w-290 mx-auto px-8 mt-2 flex gap-4 text-[11px] text-ink-soft">
+        <a href="https://www.magnific.com" target="_blank" rel="noopener" class="text-ink-soft underline hover:text-ink">designed by tirachardz - Magnific.com</a>
+        <a href="https://www.magnific.com" target="_blank" rel="noopener" class="text-ink-soft underline hover:text-ink">designed by Lifestylememory - Magnific.com</a>
       </div>
     </footer>
   </div>
