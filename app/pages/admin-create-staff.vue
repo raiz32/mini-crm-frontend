@@ -13,7 +13,7 @@
       <p class="font-mono text-[13px] uppercase tracking-[0.08em] text-ink-soft mb-3">Staff</p>
       <h1 class="text-2xl mb-6">สร้างผู้ใช้ Staff</h1>
 
-      <form class="border border-line bg-surface p-6" @submit.prevent="handleCreateStaff">
+      <form class="border border-line bg-surface p-6 mb-10" @submit.prevent="handleCreateStaff">
         <label class="block mb-5">
           <span class="block font-mono text-xs uppercase tracking-[0.06em] text-ink-soft mb-2">ชื่อ</span>
           <input
@@ -52,14 +52,31 @@
           {{ creating ? 'กำลังสร้าง…' : 'สร้างผู้ใช้ Staff' }}
         </button>
       </form>
+
+      <p class="font-mono text-[13px] uppercase tracking-[0.08em] text-ink-soft mb-3">Staff ทั้งหมด</p>
+      <ul class="border border-line bg-surface divide-y divide-line">
+        <li v-if="!loadingStaff && staffList.length === 0" class="p-4 text-sm text-ink-soft">ยังไม่มี Staff ในระบบ</li>
+        <li v-if="loadingStaff" class="p-4 text-sm text-ink-soft">กำลังโหลด…</li>
+        <li v-for="staff in staffList" :key="staff.id" class="flex items-center justify-between p-4">
+          <div>
+            <p class="text-[15px] font-semibold">{{ staff.name }}</p>
+            <p class="font-mono text-[13px] text-ink-soft">{{ staff.email }}</p>
+          </div>
+          <button
+            class="bg-transparent border-none p-0 font-mono text-[13px] text-ink-soft cursor-pointer underline hover:text-accent"
+            @click="handleRemoveStaff(staff.email)"
+          >ลบ</button>
+        </li>
+      </ul>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import type { AuthUser } from '~/composables/useAuthApi'
 
-const { createStaff } = useAuthApi()
+const { createStaff, listStaff, remove } = useAuthApi()
 const { getToken } = useAdminSession()
 const toast = useToast()
 const router = useRouter()
@@ -67,11 +84,27 @@ const router = useRouter()
 const form = reactive({ name: '', email: '', password: '' })
 const creating = ref(false)
 
+const staffList = ref<AuthUser[]>([])
+const loadingStaff = ref(false)
+
 onMounted(() => {
   if (!getToken()) {
     router.replace('/admin')
+    return
   }
+  fetchStaff()
 })
+
+async function fetchStaff() {
+  loadingStaff.value = true
+  try {
+    staffList.value = await listStaff()
+  } catch {
+    toast.add({ title: 'โหลดรายชื่อ Staff ไม่สำเร็จ', description: 'กรุณาลองใหม่', color: 'error' })
+  } finally {
+    loadingStaff.value = false
+  }
+}
 
 async function handleCreateStaff() {
   creating.value = true
@@ -81,6 +114,7 @@ async function handleCreateStaff() {
     form.name = ''
     form.email = ''
     form.password = ''
+    await fetchStaff()
   } catch (err: any) {
     // validation error (400) ส่ง message มาเป็น array ของ class-validator, error อื่น ๆ เป็น string
     const rawMessage = err?.data?.message
@@ -88,6 +122,19 @@ async function handleCreateStaff() {
     toast.add({ title: 'สร้างผู้ใช้ไม่สำเร็จ', description: message, color: 'error' })
   } finally {
     creating.value = false
+  }
+}
+
+async function handleRemoveStaff(email: string) {
+  if (!confirm(`ยืนยันลบ Staff ${email}?`)) return
+  try {
+    await remove(email)
+    toast.add({ title: 'ลบ Staff สำเร็จ', color: 'success' })
+    await fetchStaff()
+  } catch (err: any) {
+    const rawMessage = err?.data?.message
+    const message = Array.isArray(rawMessage) ? rawMessage.join(', ') : rawMessage || 'กรุณาลองใหม่'
+    toast.add({ title: 'ลบ Staff ไม่สำเร็จ', description: message, color: 'error' })
   }
 }
 </script>

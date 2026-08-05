@@ -26,11 +26,13 @@ interface ApiEnvelope<T> {
 export function useCustomerApi() {
   const config = useRuntimeConfig()
   const baseURL = config.public.apiBase
+  const { getToken } = useAdminSession()
 
   function listCustomers() {
     return $fetch<ApiEnvelope<Customer[]>>('/customer/list', {
       baseURL,
-      method: 'POST'
+      method: 'POST',
+      headers: { Authorization: `Bearer ${getToken()}` }
     }).then((res) => res.data)
   }
 
@@ -38,6 +40,7 @@ export function useCustomerApi() {
     return $fetch<ApiEnvelope<Customer>>('/customer/create', {
       baseURL,
       method: 'POST',
+      headers: { Authorization: `Bearer ${getToken()}` },
       body: payload
     }).then((res) => res.data)
   }
@@ -46,6 +49,7 @@ export function useCustomerApi() {
     return $fetch<ApiEnvelope<Customer>>('/customer/update', {
       baseURL,
       method: 'POST',
+      headers: { Authorization: `Bearer ${getToken()}` },
       body: payload
     }).then((res) => res.data)
   }
@@ -54,6 +58,7 @@ export function useCustomerApi() {
     return $fetch<ApiEnvelope<{ message: string }>>('/customer/delete', {
       baseURL,
       method: 'POST',
+      headers: { Authorization: `Bearer ${getToken()}` },
       body: { id }
     }).then((res) => res.data)
   }

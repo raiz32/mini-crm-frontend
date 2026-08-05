@@ -15,6 +15,7 @@ export interface AuthUser {
   id: number
   name: string
   email: string
+  role: 'ADMIN' | 'STAFF'
   createdAt: string
   updatedAt: string
 }
@@ -55,6 +56,14 @@ export function useAuthApi() {
     })
   }
 
+  function listStaff() {
+    return $fetch<ApiEnvelope<AuthUser[]>>('/auth/staff', {
+      baseURL,
+      method: 'GET',
+      headers: { Authorization: `Bearer ${getToken()}` }
+    }).then((res) => res.data)
+  }
+
   function login(payload: LoginPayload) {
     return $fetch<ApiEnvelope<LoginResult>>('/auth/login', {
       baseURL,
@@ -67,9 +76,10 @@ export function useAuthApi() {
     return $fetch<ApiEnvelope<{ message: string }>>('/auth/remove', {
       baseURL,
       method: 'POST',
+      headers: { Authorization: `Bearer ${getToken()}` },
       body: { email }
     }).then((res) => res.data)
   }
 
-  return { register, login, remove, createStaff }
+  return { register, login, remove, createStaff, listStaff }
 }
